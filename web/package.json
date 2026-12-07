@@ -25,7 +25,7 @@
         "improv-wifi-sdk": "^1.4.0",
         "improv-wifi-serial-sdk": "^2.5.0",
         "multiparty": "*",
-        "ws": "^8.14.2"
+        "ws": "^8.23.1"
     },
     "allowScripts": {
         "fsevents": false
