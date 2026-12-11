@@ -32,8 +32,13 @@ bool otaWrite(const uint8_t *data, size_t len);
 bool otaEnd();
 void otaAbort(const char *why);
 
-// Called from the main loop: restarts the clock once an update has succeeded and been pending for a second.
+// Called from the main loop: restarts the clock once an update has succeeded and been pending for a second,
+// and marks a newly updated firmware as good once it has run for a minute with Wi-Fi (see OTA.cpp)
 void otaLoop();
+bool otaRollbackSupported();	// Built with rollback: a new firmware that fails early is undone
+const char *otaImageState();	// This firmware's state: "pending" until marked good, then "valid", or
+								// "unknown"/"undefined" when installed over USB or without rollback
+void otaMarkGood();				// Keep this firmware: no rollback any more
 
 bool otaBusy();             // An update is running
 int otaPercentage();        // 0 to 100, or -1 when the total size isn't known

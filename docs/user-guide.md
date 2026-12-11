@@ -125,6 +125,28 @@ The LEDs light the displays from below.
 * **Colors Per Led**, from 1 to 10, is for Aurora. Higher numbers make neighboring LEDs' colors more different.
 * **Hue**, **Saturation** and **Brightness** set the color, or use the color picker below them. Rainbow and Aurora use every hue, so they don't show Hue.
 
+### LED notifications
+
+Home Assistant can light the LEDs for a while as a notification, over whatever pattern they show (even **Dark**, or when the LEDs are off for the night), and then they go back to it. Publish to `clock/<id>/set/led_notify`, without the retain flag:
+
+```
+<effect> #rrggbb [seconds] [brightness]
+```
+
+* **effect** is `solid`, `flash` (on and off twice a second) or `pulse` (fades up and down every 1.5 seconds).
+* **#rrggbb** is the color, e.g. `#ff0000` for red.
+* **seconds** is how long, 10 if left out, at most 600.
+* **brightness**, 0 to 255, is 255 if left out. The clock's own brightness applies on top, so a notification is dimmer at night like everything else.
+
+`stop` (or `off`, or an empty message) ends a notification early, and a new one replaces the one showing. For example, in a Home Assistant automation:
+
+```yaml
+action: mqtt.publish
+data:
+  topic: clock/<id>/set/led_notify
+  payload: "flash #ff8800 30"
+```
+
 ## Files
 
 <img src="ui/files.webp" alt="The Files page" width="400">
@@ -359,12 +381,12 @@ Only whole-tube records of the tubes in `order` take part in a transition; anyth
 {"tubes":[0,1,2,3,4,5],"needed":[2],"playing":[],"width":135,"height":240,
  "formats":["rgb565","qoi","jpeg"],"batch":true,"batch_buffer":64802,"transitions":["wipe","cascade","flip"],
  "flip_memory":30720,"last_flip":{"folded":6,"frames":88},"drawing":false,"last_draw_ms":150,"gif":true,
- "gif_free":1820000,"firmware":"2.6.1"}
+ "gif_free":1820000,"rollback":true,"firmware_state":"valid","firmware":"2.7.0"}
 ```
 
 `formats`, `batch`, `transitions` and `gif` say what this firmware accepts (older firmware leaves them out), `playing` lists the tubes playing a GIF, and `gif_free` is the space left for GIFs.
 
-Pictures are never stored, so after the screen saver, a status message, a restart or switching modes, a tube goes black and is listed in `needed` until a picture is sent to it again. Over MQTT, the same two lists are `panel_tubes` and `panels_needed` in `clock/<id>/volatile/state`, as numbers with bit 0 for the leftmost tube, so Home Assistant can watch `panels_needed` and send the pictures again.
+Pictures are never stored, so after the screen saver, a restart or switching modes, a tube goes black and is listed in `needed` until a picture is sent to it again. When the picture on the tube is still right but has to be drawn again (the brightness changed, a status message over it went away, or the display was set to Panels again), the tube keeps showing it and is only listed in `needed`, so the new picture replaces it without going black first. Over MQTT, the same two lists are `panel_tubes` and `panels_needed` in `clock/<id>/volatile/state`, as numbers with bit 0 for the leftmost tube, so Home Assistant can watch `panels_needed` and send the pictures again.
 
 For example, with [tools/send_panel.py](../tools/send_panel.py), which needs Python 3 with Pillow and requests:
 
@@ -454,4 +476,6 @@ Only `http://` URLs work, the clock doesn't have enough memory for TLS. The enti
 
 While an update runs, the clock refuses pictures (`503`), and Tube Display 0.6 or later sends nothing until the clock has restarted, whichever way the update was started. With an older Tube Display, stop it while you update (Settings → Apps → Tube Display → Stop) and start it again afterwards: pictures it sends during the upload can make the update fail.
 
-If an update fails or the new firmware doesn't run, recover over USB as before: the web installer or `esptool.py` writes a slot directly.
+**Rollback.** A firmware installed over Wi-Fi starts out on trial: it only counts as good once it has run for a minute with Wi-Fi. If it crashes or the clock restarts before then, the clock goes back to the firmware it had before on the next start, so a bad update undoes itself. `GET /panel` shows `"firmware_state"`: `pending` while on trial, then `valid` (`unknown` after a USB install, which has no trial). Starting another Wi-Fi update also ends the trial, since updating works.
+
+If an update fails in a way rollback can't catch (the new firmware runs but doesn't connect to Wi-Fi, and the clock is never restarted), restart the clock: it then goes back to the previous firmware. Otherwise, recover over USB as before: the web installer or `esptool.py` writes a slot directly.

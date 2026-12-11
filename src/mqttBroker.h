@@ -97,6 +97,9 @@ private:
     const char* underlightBrightnessTopic = "~/set/underlight_brightness";
 
     const char* restartTopic = "~/set/restart";
+    // "<solid|flash|pulse> #rrggbb [seconds] [brightness]" shows a colour on the LEDs for a while, see
+    // Backlights::notifyCommand(); "stop" ends it
+    const char* ledNotifyTopic = "~/set/led_notify";
 
     const char* otaLatestSub = "~/ota/latest";	// Subscribed, published by a Home Assistant app
     const char* otaInstallTopicName = "~/set/ota_install";
