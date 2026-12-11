@@ -65,6 +65,9 @@ public:
   const char* getDigitName(uint8_t index) { return icons[index]; }
 
   void invalidateAllDigits();
+#ifndef DIM_WITH_TFT_BACKLIGHT_PIN
+  void redrawForDimming();                      // After a dimming change, see setDimming()
+#endif
 
   void showAllDigits() { for (uint8_t digit=0; digit < NUM_DIGITS; digit++) showDigit(digit); }
   void showDigit(uint8_t digit);

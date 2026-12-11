@@ -26,7 +26,7 @@
   #define TFT_BACKLIGHT_OFF  ledcWrite(TFT_PWM_CHANNEL, TFT_BACKLIGHT_ON_VALUE == 1 ? 0 : 255);
   #define TFT_BACKLIGHT_ON   SET_DIMMING(dimming);
 #else
-  #define SET_DIMMING(lvl) invalidateAllDigits();
+  #define SET_DIMMING(lvl) redrawForDimming();
 #endif
 
 #define MATRIX_FONT &matrix_code_nfi14pt7b
@@ -545,12 +545,33 @@ void TFTs::setShowDigits(byte show) {
   showDigits = show;
 }
 
+static uint8_t digitToPanel(uint8_t digit);
+
 void TFTs::setDimming(uint8_t dimming) {
   if (dimming != this->dimming) {
-    SET_DIMMING(dimming);
     this->dimming = dimming;
+    SET_DIMMING(dimming);
   }
 }
+
+#ifndef DIM_WITH_TFT_BACKLIGHT_PIN
+/*
+ * Software dimming: the pixels are darkened as they are drawn, so every tube has to be drawn
+ * again at the new level. A panel tube keeps the picture it shows until the new one arrives, so
+ * there is no black gap: it is only marked as needing a fresh picture. Other tubes are redrawn.
+ */
+void TFTs::redrawForDimming() {
+  claim();
+  for (uint8_t digit = 0; digit < NUM_DIGITS; digit++) {
+    if (strcmp(icons[digit], PANEL_DIGIT) == 0) {
+      panelsNeeded |= (uint8_t)(1 << digitToPanel(digit));
+    } else {
+      setDigit(digit, INVALID_DIGIT, TFTs::no);
+    }
+  }
+  release();
+}
+#endif
 
 void TFTs::invalidateAllDigits() {
   for (uint8_t digit=0; digit < NUM_DIGITS; digit++) {
