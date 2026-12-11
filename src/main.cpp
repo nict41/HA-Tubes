@@ -599,9 +599,20 @@ static void removeUnusedFiles() {
 }
 #endif
 
+// What the display was set to last. Set again to the same thing (Home Assistant republishes "Panels"
+// now and then), a panel tube keeps its picture instead of going black until it's sent again.
+static int shownDisplay = -1;
+
 void onDisplayChanged(ConfigItem<int> &item) {
+	bool panelsAgain = shownDisplay == IPSClock::PANELS && item.value == IPSClock::PANELS;
+	shownDisplay = item.value;
+
 	lastDisplayChange = millis();	// However it changed, show it for a whole cycle
-	tfts->invalidateAllDigits();
+	if (panelsAgain) {
+		tfts->invalidateKeepingPanels();
+	} else {
+		tfts->invalidateAllDigits();
+	}
 
 	redrawWeather();
 }
@@ -825,7 +836,7 @@ void updateDisplays() {
 	}
 	if (displayBufferLent) {
 		displayBufferLent = false;
-		tfts->invalidateAllDigits();
+		tfts->invalidateKeepingPanels();	// Lending the buffer didn't touch what the tubes show
 		redrawWeather();
 		if (menuDrawn) {
 			redrawMenu();
@@ -972,6 +983,7 @@ void clockTaskFn(void *pArg) {
 	ipsClock->setImageUnpacker(imageUnpacker);
 	ipsClock->setTimeSync(timeSync);
 	ipsClock->getTimeOrDate().setCallback(onDisplayChanged);
+	shownDisplay = ipsClock->getTimeOrDate().value;
 	ipsClock->getBrightnessConfig().setCallback(onBrightnessChanged);
 
 	*oldSlidesSet = slidesSet->value;
@@ -1667,10 +1679,10 @@ struct PanelUpload {
 	int16_t x = 0, y = 0, w = TFT_WIDTH, h = TFT_HEIGHT;
 	size_t expected = 0;	// w * h * 2, the body length that was asked for
 	size_t received = 0;	// Body bytes taken so far
-	uint16_t rowBytes = 0;	// Bytes of the current row already in row[]
+	uint16_t rowBytes = 0;	// Bytes of the row being assembled, at the end of rows[], already in
 	int16_t drawnRows = 0;	// Rows already sent to the display
 	uint8_t rowCount = 0;	// Complete rows waiting in rows[]
-	uint8_t row[TFT_WIDTH * 2];
+	// Complete rows waiting to be drawn, and after them the row being assembled
 	uint8_t rows[PANEL_ROWS_PER_CALL * TFT_WIDTH * 2];
 	// format=rgb565 (raw, the default), qoi (decoded as it arrives) or jpeg (decoded once all of it
 	// is in jpeg[], which is malloc'd for the upload and freed when it ends)
@@ -1876,10 +1888,10 @@ static bool panelUploadStart(AsyncWebServerRequest *request, size_t total) {
 // PANEL_ROWS_PER_CALL at a time like the raw upload's
 static void panelPutPixel(uint8_t hi, uint8_t lo) {
 	size_t rowLen = (size_t)panelUpload.w * 2;
-	panelUpload.row[panelUpload.rowBytes++] = hi;
-	panelUpload.row[panelUpload.rowBytes++] = lo;
+	uint8_t *row = panelUpload.rows + (size_t)panelUpload.rowCount * rowLen;
+	row[panelUpload.rowBytes++] = hi;
+	row[panelUpload.rowBytes++] = lo;
 	if (panelUpload.rowBytes == rowLen) {
-		memcpy(panelUpload.rows + (size_t)panelUpload.rowCount * rowLen, panelUpload.row, rowLen);
 		panelUpload.rowBytes = 0;
 		panelUpload.rowCount++;
 		if (panelUpload.rowCount == PANEL_ROWS_PER_CALL) {
@@ -1904,14 +1916,13 @@ static size_t panelRawFeed(const uint8_t *data, size_t len) {
 		if (take > len - offset) {
 			take = len - offset;
 		}
-		memcpy(panelUpload.row + panelUpload.rowBytes, data + offset, take);
+		memcpy(panelUpload.rows + (size_t)panelUpload.rowCount * rowLen + panelUpload.rowBytes, data + offset, take);
 		panelUpload.rowBytes += take;
 		panelUpload.received += take;
 		offset += take;
 
 		if (panelUpload.rowBytes == rowLen) {
 			// A complete row: keep it with the others until there are enough to draw
-			memcpy(panelUpload.rows + (size_t)panelUpload.rowCount * rowLen, panelUpload.row, rowLen);
 			panelUpload.rowBytes = 0;
 			panelUpload.rowCount++;
 			if (panelUpload.rowCount == PANEL_ROWS_PER_CALL) {
@@ -2384,6 +2395,8 @@ void panelHandler(AsyncWebServerRequest *request) {
 #endif
 		+ ",\"gif\":true,\"gif_free\":"
 		+ String((unsigned long)GifPlayer::freeBytes())
+		+ ",\"rollback\":" + String(OTA::otaRollbackSupported() ? "true" : "false")
+		+ ",\"firmware_state\":\"" + OTA::otaImageState() + "\""
 		+ ",\"firmware\":\"" FIRMWARE_VERSION "\"}";
 	request->send(200, "application/json", json);
 }

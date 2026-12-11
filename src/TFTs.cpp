@@ -26,7 +26,7 @@
   #define TFT_BACKLIGHT_OFF  ledcWrite(TFT_PWM_CHANNEL, TFT_BACKLIGHT_ON_VALUE == 1 ? 0 : 255);
   #define TFT_BACKLIGHT_ON   SET_DIMMING(dimming);
 #else
-  #define SET_DIMMING(lvl) redrawForDimming();
+  #define SET_DIMMING(lvl) invalidateKeepingPanels();
 #endif
 
 #define MATRIX_FONT &matrix_code_nfi14pt7b
@@ -280,7 +280,7 @@ bool TFTs::checkStatus() {
   }
 
   if (uncovered) {
-    invalidateAllDigits();
+    invalidateKeepingPanels();	// A panel tube keeps its picture until a fresh one, without the message, comes
   }
 
   return uncovered;
@@ -554,13 +554,13 @@ void TFTs::setDimming(uint8_t dimming) {
   }
 }
 
-#ifndef DIM_WITH_TFT_BACKLIGHT_PIN
 /*
- * Software dimming: the pixels are darkened as they are drawn, so every tube has to be drawn
- * again at the new level. A panel tube keeps the picture it shows until the new one arrives, so
- * there is no black gap: it is only marked as needing a fresh picture. Other tubes are redrawn.
+ * Like invalidateAllDigits(), but a panel tube keeps the picture it shows until a new one arrives,
+ * instead of going black: it is only marked as needing a fresh picture. For when the picture is still
+ * right but must be drawn again: the brightness changed (software dimming darkens the pixels as they
+ * are drawn), a status message covering part of it went away, or the display buffer was lent out.
  */
-void TFTs::redrawForDimming() {
+void TFTs::invalidateKeepingPanels() {
   claim();
   for (uint8_t digit = 0; digit < NUM_DIGITS; digit++) {
     if (strcmp(icons[digit], PANEL_DIGIT) == 0) {
@@ -571,7 +571,6 @@ void TFTs::redrawForDimming() {
   }
   release();
 }
-#endif
 
 void TFTs::invalidateAllDigits() {
   for (uint8_t digit=0; digit < NUM_DIGITS; digit++) {
@@ -741,6 +740,8 @@ void TFTs::drawPanelRows(uint8_t panel, int16_t x, int16_t y, int16_t w, int16_t
 #else
   uint32_t f = ((dimming == 255 ? 256u : (uint32_t)dimming) * shade) >> 8;
 #endif
+  claim();
+  // The tables are shared by every task that draws panels, so they're only changed holding claim()
   if (f < 256 && f != dimFactor) {
     for (uint32_t i = 0; i < 32; i++) {
       dimRed[i] = (uint16_t)(((i * f) >> 8) << 11);
@@ -752,14 +753,15 @@ void TFTs::drawPanelRows(uint8_t panel, int16_t x, int16_t y, int16_t w, int16_t
     dimFactor = (uint16_t)f;
   }
 
-  claim();
 #ifdef USE_DMA
   while(dmaBusy()) {
     delay(1);
   }
 #endif
   chip_select.setDigit(panelToDigit(panel));
-  panelDraws[panel]++;
+  if (y < TFT_HEIGHT / 2) {
+    panelDraws[panel]++;	// Only the top half counts, see panelDrawCount()
+  }
 
   // The bytes are already in the order the display takes them, high byte first
   bool oldSwapBytes = getSwapBytes();

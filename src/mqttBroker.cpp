@@ -312,6 +312,11 @@ void MQTTBroker::onMessage(const espMqttClientTypes::MessageProperties& properti
         } else if (strcmp(topic + topicIndex, underlightBrightnessTopic + 1) == 0) {
             Backlights::underlightBrightness = atoi((const char*)mqttMessageBuffer);
 #endif
+        } else if (strcmp(topic + topicIndex, ledNotifyTopic + 1) == 0) {
+            // Retained, a notification would come back on every connect
+            if (!properties.retain && !Backlights::notifyCommand((const char*)mqttMessageBuffer)) {
+                Serial.printf("MQTT: bad led_notify '%s'\n", (const char*)mqttMessageBuffer);
+            }
         } else if (strcmp(topic + topicIndex, restartTopic + 1) == 0) {
             // A retained restart message would be redelivered on every connect, causing a reboot loop
             if (!properties.retain) {

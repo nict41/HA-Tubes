@@ -1,6 +1,7 @@
 #include <LittleFS.h>
 #include <Update.h>
 #include <esp_ota_ops.h>
+#include <WiFi.h>
 
 #include "OTA.h"
 #include "TFTs.h"
@@ -12,6 +13,19 @@ extern void requestMqttPublish();
 
 #define OTA_ERROR_LEN 96
 #define OTA_RESTART_DELAY 1000	// ms to show "Updated, restarting" before the restart
+#define OTA_HEALTHY_AFTER 60000	// ms the clock must run, with Wi-Fi, before a new firmware counts as good
+
+/*
+ * Rollback. After an update the bootloader starts the new firmware "pending verify". The Arduino
+ * core would mark it good straight away, before setup(); returning true here tells it not to, so the
+ * firmware is only marked good once it has run for a minute with Wi-Fi (otaLoop()). If it crashes or
+ * restarts before that, the bootloader goes back to the firmware it replaced on the next start. That
+ * needs a bootloader built with rollback, which the clocks' prebuilt one is when the framework's
+ * sdkconfig enables it: see otaRollbackSupported().
+ */
+extern "C" bool verifyRollbackLater() {
+	return true;
+}
 
 namespace OTA {
 
@@ -67,6 +81,8 @@ bool otaBegin(size_t size, const char *md5, bool filesystem) {
 	if (state == RUNNING) {
 		return false;
 	}
+	// Updating works, so this firmware can be replaced if it's wrong: it's good enough to keep
+	otaMarkGood();
 	if (!filesystem && !otaAvailable()) {
 		strncpy(lastError, "no second app slot", OTA_ERROR_LEN - 1);
 		lastError[OTA_ERROR_LEN - 1] = 0;
@@ -150,6 +166,47 @@ void otaAbort(const char *why) {
 void otaLoop() {
 	if (restartPending && millis() - restartAt >= OTA_RESTART_DELAY) {
 		ESP.restart();
+	}
+
+	static bool checked = false;
+	if (!checked && millis() >= OTA_HEALTHY_AFTER && WiFi.isConnected()) {
+		checked = true;
+		otaMarkGood();
+	}
+}
+
+bool otaRollbackSupported() {
+#if defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) || defined(CONFIG_APP_ROLLBACK_ENABLE)
+	return true;
+#else
+	return false;
+#endif
+}
+
+const char *otaImageState() {
+	esp_ota_img_states_t imageState;
+	const esp_partition_t *running = esp_ota_get_running_partition();
+	if (running == NULL || esp_ota_get_state_partition(running, &imageState) != ESP_OK) {
+		return "unknown";	// e.g. installed over USB: no state recorded
+	}
+	switch (imageState) {
+		case ESP_OTA_IMG_NEW: return "new";
+		case ESP_OTA_IMG_PENDING_VERIFY: return "pending";
+		case ESP_OTA_IMG_VALID: return "valid";
+		case ESP_OTA_IMG_INVALID: return "invalid";
+		case ESP_OTA_IMG_ABORTED: return "aborted";
+		default: return "undefined";
+	}
+}
+
+void otaMarkGood() {
+	esp_ota_img_states_t imageState;
+	const esp_partition_t *running = esp_ota_get_running_partition();
+	if (running != NULL && esp_ota_get_state_partition(running, &imageState) == ESP_OK
+			&& imageState == ESP_OTA_IMG_PENDING_VERIFY) {
+		if (esp_ota_mark_app_valid_cancel_rollback() == ESP_OK) {
+			Serial.println("OTA: the new firmware is good, no rollback");
+		}
 	}
 }
 

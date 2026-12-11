@@ -1,5 +1,9 @@
 # What's new #
-* **No more black flash when the brightness changes.** The IPSTube dims by darkening the pixels, so a brightness change means every picture has to be drawn again. Tubes showing a picture from Home Assistant used to go black until the new picture arrived, about a second later. Now they keep showing the old picture until the new one replaces it, so a brightness change is just a small step in brightness. Clocks with hardware dimming were never affected.
+* **Rollback after a bad Wi-Fi update.** A firmware installed over Wi-Fi is now on trial until it has run for a minute with Wi-Fi. If it crashes or restarts before that, the clock goes back to the firmware it had before. `GET /panel` shows the state as `firmware_state`.
+* **LED notifications from Home Assistant.** Publish `flash #ff8800 30` (or `solid`/`pulse`, a color, seconds and brightness) to `clock/<id>/set/led_notify`, and the LEDs show it over their usual pattern, then go back. See [LED notifications](https://github.com/nict41/HA-Tubes/blob/main/docs/user-guide.md#led-notifications).
+* **Fewer black gaps.** Like brightness changes in 2.6.4, a status message going away, the display being set to Panels again and the clock's own background work no longer turn the tubes black: they keep their pictures until new ones arrive.
+* **Smoother flips after small updates.** A change drawn only on the bottom half of a tube no longer stops the next flip from folding that tube's old picture.
+* A little more free memory, and the brightness tables used for drawing pictures are no longer shared unsafely between tasks.
 
 # Installation #
 The IPSTube clocks (H401/H402 and the hardware-dimming one) can now update themselves over Wi-Fi, see [Updating over Wi-Fi](https://github.com/nict41/HA-Tubes/blob/main/docs/user-guide.md#updating-over-wi-fi). The other clocks still can't, so flash them over USB. The easiest way is the [web installer]($installer$), which works in Chrome or Edge on a computer. The [installation guide](https://github.com/judge2005/EleksTubeIPS/wiki/Installation) covers connecting the clock and backing up its original firmware.

@@ -65,9 +65,7 @@ public:
   const char* getDigitName(uint8_t index) { return icons[index]; }
 
   void invalidateAllDigits();
-#ifndef DIM_WITH_TFT_BACKLIGHT_PIN
-  void redrawForDimming();                      // After a dimming change, see setDimming()
-#endif
+  void invalidateKeepingPanels();               // The same, but panel tubes keep their pictures, see TFTs.cpp
 
   void showAllDigits() { for (uint8_t digit=0; digit < NUM_DIGITS; digit++) showDigit(digit); }
   void showDigit(uint8_t digit);
@@ -86,8 +84,9 @@ public:
   // big-endian (high byte first), row by row. shade darkens them too (256 = not at all), for the flip.
   void drawPanelRows(uint8_t panel, int16_t x, int16_t y, int16_t w, int16_t h, const uint8_t *rgb565be,
     uint16_t shade = 256);
-  // Goes up every time anything is drawn on a panel tube, so the flip transition can tell whether the
-  // picture it kept of a tube is still the one showing
+  // Goes up every time anything is drawn on the top half of a panel tube, so the flip transition can
+  // tell whether the top half it kept of a tube is still the one showing. Drawing only on the bottom
+  // half (say a value updated there) leaves the kept top half right.
   uint32_t panelDrawCount(uint8_t panel) { return panel < NUM_DIGITS ? panelDraws[panel] : 0; }
   void drawStatus();                            // Draws the status message on the selected tube, if any
 

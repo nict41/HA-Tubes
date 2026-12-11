@@ -48,6 +48,15 @@ public:
   void begin();
   void loop();
 
+  // A notification: the LEDs show a colour for a while, over whatever pattern they show (even when
+  // they're off), then go back to it. Called from other tasks (MQTT); the LED task shows it.
+  enum notify_effect { notify_solid, notify_flash, notify_pulse };
+  static void notify(uint8_t r, uint8_t g, uint8_t b, notify_effect effect, uint32_t ms, uint8_t brightness);
+  static void stopNotify();
+  // Parses "<solid|flash|pulse> #rrggbb [seconds] [brightness 0-255]", or "stop"/"off"/"" to end one.
+  // Returns false (and changes nothing) when it can't.
+  static bool notifyCommand(const char *command);
+
   void togglePower() { off = !off; }
   void PowerOn()  { off = false; }
   void PowerOff()  { off = true; }
@@ -66,6 +75,8 @@ private:
   void auroraPattern();
   void pulsePattern();
   void breathPattern();
+
+  bool showNotification();   // Shows the notification, if there is one; false when there isn't
 
   void fill(uint8_t hue, uint8_t val, uint8_t sat, uint8_t start, uint8_t end);
   void show();
