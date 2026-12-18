@@ -237,6 +237,23 @@ void MQTTBroker::onMessage(const espMqttClientTypes::MessageProperties& properti
         return;
     }
 
+    // The ota/latest message (version, URL, MD5, release link, title: a few hundred bytes) is far
+    // bigger than mqttMessageBuffer, so it gets a buffer of its own. Until 2.7.1 it was dropped as
+    // "too large", so Home Assistant never offered a newer release.
+    if (strncmp(topic, home, homeLength) == 0 && strcmp(topic + homeLength, otaLatestSub + 1) == 0) {
+        static char otaLatestBuffer[OTA_LATEST_MAX + 1];
+        if (total_length > OTA_LATEST_MAX) {
+            Serial.printf("ota/latest message too large (%d)\n", total_length);
+            return;
+        }
+        memcpy(&otaLatestBuffer[index], payload, length);
+        if (index + length == total_length) {
+            otaLatestBuffer[total_length] = 0;
+            onOtaLatest(otaLatestBuffer);
+        }
+        return;
+    }
+
 		// payload is bigger then max: return chunked
 	if (total_length >= sizeof(mqttMessageBuffer)) {
 		Serial.printf("MQTT message too large (%d): topic=%s\n", total_length, topic);	// payload isn't null terminated
@@ -323,8 +340,6 @@ void MQTTBroker::onMessage(const espMqttClientTypes::MessageProperties& properti
                 config.commit();
                 ESP.restart();
             }
-        } else if (strcmp(topic + topicIndex, otaLatestSub + 1) == 0) {
-            onOtaLatest((const char*)mqttMessageBuffer);
         } else if (strcmp(topic + topicIndex, otaInstallTopicName + 1) == 0) {
             // A retained install message would be redelivered on every connect, causing an update loop
             if (!properties.retain && strcmp((const char*)mqttMessageBuffer, "install") == 0) {
