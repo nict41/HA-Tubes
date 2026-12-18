@@ -101,6 +101,7 @@ private:
     // Backlights::notifyCommand(); "stop" ends it
     const char* ledNotifyTopic = "~/set/led_notify";
 
+    static const size_t OTA_LATEST_MAX = 640;	// Longest ota/latest message accepted
     const char* otaLatestSub = "~/ota/latest";	// Subscribed, published by a Home Assistant app
     const char* otaInstallTopicName = "~/set/ota_install";
 
