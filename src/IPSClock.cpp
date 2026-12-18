@@ -114,7 +114,7 @@ void IPSClock::loop() {
         }
         unsigned long tDelay = 1000 - realms;
 
-        if (clockOn() || (getDimming() == DIM)) {
+        if (screensShowing() || (offHoursMode() == DIM)) {
             tfts->claim();
             tfts->setDimming(getBrightness());
             tfts->setImageJustification(TFTs::MIDDLE_CENTER);

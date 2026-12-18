@@ -97,6 +97,8 @@ private:
     const char* underlightBrightnessTopic = "~/set/underlight_brightness";
 
     const char* restartTopic = "~/set/restart";
+    // ON / OFF: the screens switch, which turns the tubes' displays off (not the LEDs). Not saved.
+    const char* screensTopic = "~/set/screens";
     // "<solid|flash|pulse> #rrggbb [seconds] [brightness]" shows a colour on the LEDs for a while, see
     // Backlights::notifyCommand(); "stop" ends it
     const char* ledNotifyTopic = "~/set/led_notify";

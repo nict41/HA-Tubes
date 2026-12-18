@@ -65,6 +65,14 @@ public:
 
     void updateSchedule();
     bool clockOn();
+    // Whether the tubes show anything: the display hours (clockOn), unless Home Assistant has switched
+    // the screens off. A button press still wakes them for 10 seconds. The LEDs follow clockOn() only.
+    bool screensShowing() { return clockOn() && (!screensOff || millis() - onOverride <= 10000); }
+    // What the tubes do while they aren't showing: Blank while the screens are switched off
+    int offHoursMode() { return screensOff ? BLANK : getDimming().value; }
+    // Not saved, so the clock always starts with the screens on and a fault can't leave it dark
+    void setScreensOn(bool on) { screensOff = !on; }
+    bool screensOn() { return !screensOff; }
     void setOnOverride() { onOverride = millis(); };
     void overrideUntilNextChange() { prevScheduleOn = clockOn(); temporaryOverride = true; }
     void setBrightness(byte brightness) { this->brightness = brightness; }
@@ -83,6 +91,7 @@ private:
     unsigned long onOverride = 0;
     bool temporaryOverride = false;
     bool prevScheduleOn = false;
+    volatile bool screensOff = false;   // Set from the MQTT task
 };
 
 #endif
