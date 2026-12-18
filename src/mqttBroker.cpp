@@ -21,6 +21,7 @@ extern CompositeConfigItem rootConfig;
 extern EEPROMConfig config;
 extern ScreenSaver *screenSaver;
 extern TFTs *tfts;
+extern IPSClock *ipsClock;
 extern void broadcastUpdate(const BaseConfigItem&);
 extern void filesChanged(const String &dir, const String &name, bool uploaded);
 extern void requestMqttPublish();
@@ -334,6 +335,11 @@ void MQTTBroker::onMessage(const espMqttClientTypes::MessageProperties& properti
             if (!properties.retain && !Backlights::notifyCommand((const char*)mqttMessageBuffer)) {
                 Serial.printf("MQTT: bad led_notify '%s'\n", (const char*)mqttMessageBuffer);
             }
+        } else if (strcmp(topic + topicIndex, screensTopic + 1) == 0) {
+            // A retained OFF would leave the clock dark after every restart, so only live commands count
+            if (!properties.retain && ipsClock != NULL) {
+                ipsClock->setScreensOn(strcmp((const char*)mqttMessageBuffer, "OFF") != 0);
+            }
         } else if (strcmp(topic + topicIndex, restartTopic + 1) == 0) {
             // A retained restart message would be redelivered on every connect, causing a reboot loop
             if (!properties.retain) {
@@ -617,6 +623,7 @@ bool MQTTBroker::publishState() {
 
             JsonDocument volatileState;
             volatileState["screen_saver_on"] = screenSaver->isOn() ? "ON" : "OFF";
+            volatileState["screens"] = ipsClock == NULL || ipsClock->screensOn() ? "ON" : "OFF";
             volatileState["brightness"] = IPSClock::getBrightnessConfig().value;
             volatileState["custom"] = IPSClock::getCustomData().value;
             volatileState["display"] = IPSClock::getTimeOrDate().value;
@@ -689,6 +696,15 @@ bool MQTTBroker::sendHADiscoveryMessage() {
     doc["val_tpl"] = "{{value_json.screen_saver_on}}";
 
     publishDiscovery("switch", "screen_saver", doc, "screen_saver_");
+
+    // Turns the tubes' displays off and on (not the LEDs). A button press wakes them for 10 seconds.
+    doc["name"] = "Screens";
+    doc["icon"] = "mdi:monitor";
+    doc["stat_t"] = volatileStateTopic;
+    doc["cmd_t"] = screensTopic;
+    doc["val_tpl"] = "{{value_json.screens}}";
+
+    publishDiscovery("switch", "screens", doc);
 
     doc["name"] = "Screen Saver Mode";
     doc["icon"] = "mdi:matrix";

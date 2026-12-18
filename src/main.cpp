@@ -673,7 +673,7 @@ void onButtonEvent(const Button *button, Button::Event evt) {
 	bool screenSaverWasOn = screenSaver->reset();
 
 #ifdef BUTTON_POWER_PIN
-	if (screenSaverWasOn && ipsClock->clockOn()) {
+	if (screenSaverWasOn && ipsClock->screensShowing()) {
 		// If the screen saver was running (and visible), any button any event cancels it and that is all
 		return;
 	}
@@ -684,8 +684,8 @@ void onButtonEvent(const Button *button, Button::Event evt) {
 		return;
 	}
 
-	if (!ipsClock->clockOn()) {
-		// Otherwise, if the clock is off, any event turns it on for 10 seconds
+	if (!ipsClock->screensShowing()) {
+		// Otherwise, if the clock is off (or Home Assistant switched the screens off), any event turns it on for 10 seconds
 		ipsClock->setOnOverride();
 		return;
 	}
@@ -858,9 +858,9 @@ void updateDisplays() {
 
 	ipsClock->setBrightness(ipsClock->getBrightnessConfig());
 
-	if ((ipsClock->getDimming() == IPSClock::MATRIX) && !ipsClock->clockOn()) {
+	if ((ipsClock->offHoursMode() == IPSClock::MATRIX) && !ipsClock->screensShowing()) {
 		runMatrixAnimation();
-	} else if (ipsClock->clockOn() && screenSaver->isOn()) {
+	} else if (ipsClock->screensShowing() && screenSaver->isOn()) {
 		switch(ScreenSaver::getScreenSaver()) {
 			case ScreenSaver::BLANK:
 				setDisplaysEnabled(false);
@@ -871,7 +871,7 @@ void updateDisplays() {
 		}
 	} else {
 		// Dim is still showing, so keeps cycling. Blank isn't, so waits for the displays to come on
-		if (ipsClock->clockOn() || (ipsClock->getDimming() == IPSClock::DIM)) {
+		if (ipsClock->screensShowing() || (ipsClock->offHoursMode() == IPSClock::DIM)) {
 			cycleDisplays();
 		}
 
@@ -898,7 +898,7 @@ void updateDisplays() {
 		switch (IPSClock::getTimeOrDate().value) {
 #ifndef HA_ONLY
 			case IPSClock::WEATHER:
-				if (ipsClock->clockOn() || (ipsClock->getDimming() == IPSClock::DIM)) {
+				if (ipsClock->screensShowing() || (ipsClock->offHoursMode() == IPSClock::DIM)) {
 					weather->loop(ipsClock->getBrightness());
 				} else {
 					setDisplaysEnabled(false);
@@ -2397,6 +2397,7 @@ void panelHandler(AsyncWebServerRequest *request) {
 		+ String((unsigned long)GifPlayer::freeBytes())
 		+ ",\"rollback\":" + String(OTA::otaRollbackSupported() ? "true" : "false")
 		+ ",\"firmware_state\":\"" + OTA::otaImageState() + "\""
+		+ ",\"screens\":" + String(ipsClock != NULL && !ipsClock->screensOn() ? "false" : "true")
 		+ ",\"firmware\":\"" FIRMWARE_VERSION "\"}";
 	request->send(200, "application/json", json);
 }

@@ -197,6 +197,7 @@ Topics start with `clock/<id>`, where `<id>` is the clock's **MQTT ID** from the
 | `clock/<id>/set/brightness` | 10 to 255 |
 | `clock/<id>/set/display` | 0 for the time, 1 the date, 4 panels (2 is the weather and 3 the slide show, in the standard builds) |
 | `clock/<id>/set/screen_saver` | `ON` or `OFF` |
+| `clock/<id>/set/screens` | `ON` or `OFF`. The **Screens** switch: `OFF` turns the displays off (the LEDs carry on), whatever the display hours say. A button press wakes them for 10 seconds. It isn't saved, so the clock always starts with the screens on. Don't set the retain flag. |
 | `clock/<id>/set/custom` | Up to six characters to show instead of the time, see [Showing your own text](#showing-your-own-text) |
 | `clock/<id>/set/backlight_state` | `ON` or `OFF` |
 | `clock/<id>/set/backlight_hs` | Hue from 0 to 360 and saturation from 0 to 100, such as `240,100` |
@@ -206,7 +207,7 @@ Topics start with `clock/<id>`, where `<id>` is the clock's **MQTT ID** from the
 
 IPSTube clocks have the same three topics for the underlight, such as `clock/<id>/set/underlight_hs`, though it's turned on and off together with the backlight. Every other setting has a topic too, which Home Assistant shows under the entity's **MQTT INFO**.
 
-The clock publishes its state on `clock/<id>/volatile/state` (brightness, display, screen saver, backlight, custom text and the panel tubes, `panel_tubes` and `panels_needed`, see [Showing pictures from Home Assistant (panels)](#showing-pictures-from-home-assistant-panels)) and `clock/<id>/persistent/state` (the settings, without passwords or the API key), and `online` or `offline` on `clock/<id>/availability`.
+The clock publishes its state on `clock/<id>/volatile/state` (brightness, display, screen saver, screens, backlight, custom text and the panel tubes, `panel_tubes` and `panels_needed`, see [Showing pictures from Home Assistant (panels)](#showing-pictures-from-home-assistant-panels)) and `clock/<id>/persistent/state` (the settings, without passwords or the API key), and `online` or `offline` on `clock/<id>/availability`.
 
 It also publishes:
 

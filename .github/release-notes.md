@@ -1,6 +1,6 @@
 # What's new #
-* **Home Assistant can now offer new firmware.** The clock dropped the "new release" message from the Tube Display app because it was longer than its MQTT buffer, so the firmware update in Home Assistant never showed a newer version. It now has room for it. After this update, later releases can be installed from Home Assistant.
-* Includes everything in 2.7.0: rollback after a bad Wi-Fi update, LED notifications from Home Assistant, fewer black gaps and smoother flips.
+* **Screens switch in Home Assistant.** A new **Screens** switch turns the tubes' displays off and on, for example to light them only while you're at your desk. Off means really off, backlight included, and it wins over the display hours, Dim and Matrix. The LEDs aren't affected. A press of the button wakes the screens for 10 seconds, and pictures sent while they're off show as soon as they're back on. It isn't saved: the clock always starts with the screens on. `GET /panel` reports `"screens"`.
+* Includes 2.7.1: Home Assistant can now offer new firmware, because the clock no longer drops the Tube Display app's "new release" message.
 
 # Installation #
 The IPSTube clocks (H401/H402 and the hardware-dimming one) can now update themselves over Wi-Fi, see [Updating over Wi-Fi](https://github.com/nict41/HA-Tubes/blob/main/docs/user-guide.md#updating-over-wi-fi). The other clocks still can't, so flash them over USB. The easiest way is the [web installer]($installer$), which works in Chrome or Edge on a computer. The [installation guide](https://github.com/judge2005/EleksTubeIPS/wiki/Installation) covers connecting the clock and backing up its original firmware.
