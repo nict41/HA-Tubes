@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem with the Tube Display app
+    url: https://github.com/nict41/nict41-s-HA-Apps/issues
+    about: Screens, the editor and the Home Assistant side live in the app repository.
