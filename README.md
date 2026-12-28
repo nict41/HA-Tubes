@@ -26,85 +26,27 @@ two GPUs' load and memory (bottom). Rendered by the app, they look like this:*
 ![Next train screen](docs/ha-tubes/train.png)
 ![Big clock screen](docs/ha-tubes/clock.png)
 
-## What HA Tubes adds
+## Features
 
-### Panels: full-screen pictures from Home Assistant
-* Each tube can show a 135×240 picture sent over the network (`POST /panel`), instead of a digit.
-* Two display modes: **Panels** (all six tubes) and **Four + Panel** (a 4-digit clock plus one
-  picture tube).
-* Compressed pictures: lossless **QOI** for dashboards (1 to 3 KB a tube instead of 64.8 KB) and
-  **JPEG** for photos and camera images.
-* **A whole screen in one request** (`POST /panel/batch`), drawn in about a seventh of a second, with
-  **transitions played by the clock itself**: wipes, cascades and split-flap **flips**, smooth and
-  exactly timed, whatever the Wi-Fi is doing.
-* **Animated GIFs played by the clock**, on up to two tubes, with no Wi-Fi traffic while they play.
-* Pictures are never written to flash, so updating them every few seconds causes no wear.
-* The clock reports over MQTT which tubes are waiting for a picture (`panels_needed`), so Home Assistant
-  can resend after a restart or screen-saver.
-* In Panels mode the clock's button asks Home Assistant for the next screen.
-* A **Panels** page in the clock's web UI shows the live panel status, and draws a test pattern with
-  any transition, to check the tubes without Home Assistant.
-
-### Tube Display, the Home Assistant app
-* Renders screens from Home Assistant states with templates: rings, big numbers, text, icons
-  (Material Design Icons), bars, sparklines, graphs of history, progress with an ETA, analogue clocks,
-  weather, scrolling tickers, pictures, camera images and GIFs.
-* Ten bundled fonts plus your own, and free designs across all six tubes as one 810×240 canvas.
-* Rotates through screens with per-screen durations, refresh rates, conditions and transitions, or
-  switches only when you press the clock's button (**Cycle automatically** off).
-* A visual **screen editor** in the Home Assistant sidebar:
-  * a live six-tube preview with real values, and **Show on clock** while you edit
-  * a drag-and-drop designer for free layouts
-  * an entity picker, colour thresholds and a condition builder
-  * a gallery of ready-made screens, import and export, and a YAML view
-* Home Assistant entities and actions to show a screen, flash a message, pause, and turn rotation on
-  or off.
-* A **Brightness** card: day and night brightness that follows the sun, dimmer screens and quiet
-  hours at night.
-* Offers each new HA Tubes release to the clock's **Firmware** update entity, and pauses while the
-  clock updates.
+* **Six screens Home Assistant can draw on.** Dashboards, big numbers, graphs, camera pictures and
+  animated GIFs, with transitions played by the clock itself.
+* **A visual editor.** Design screens in the Home Assistant sidebar, with a live preview, a gallery
+  of ready-made screens and no YAML unless you want it.
+* **Updates over Wi-Fi.** After one install over USB, new firmware arrives as a Home Assistant
+  update (8 MB IPSTube clocks).
+* **Still a clock.** Time, date, clock faces, LEDs and the digital-rain screen saver all stay.
+* **Everything over MQTT.** The clock's settings appear in Home Assistant by themselves.
 
 ![The Tube Display screen editor](docs/ha-tubes/editor.webp)
 
-### Firmware updates over Wi-Fi
-* A two-slot flash layout on the 8 MB IPSTube clocks. After one USB install, every later update goes
-  over Wi-Fi.
-* Three ways to update:
-  * upload a `.bin` on the clock's **Info** page
-  * `curl --data-binary @firmware.bin http://<clock>/update`
-  * press **Install** on the clock's **Firmware** update entity in Home Assistant (the Tube Display
-    app offers each new release there)
-* Optional MD5 check, progress on the tubes and in Home Assistant, automatic restart into the new
-  firmware.
-* The file system image (web UI, built-in faces and icons) can be updated over Wi-Fi too
-  (`?target=fs`, or pick a `littlefs*.bin` on the Info page).
+See [all features](docs/features.md).
 
-### A refreshed web UI
-* A new HA Tubes theme in light and dark, a regrouped menu, and new **Panels** and **About** pages.
-  The screenshots are from the Home Assistant-only build.
+## Requirements
 
-<img src="docs/ui/clock.webp" alt="The Clock page" width="250"> <img src="docs/ui/menu.webp" alt="The menu" width="250"> <img src="docs/ui/panels.webp" alt="The Panels page" width="250">
-
-### Kept from the original firmware
-* Time and date display modes, with NTP time sync and automatic time zone / DST handling. The clock's own time is what shows when Tube Display pauses or has a `clock` entry in its
-  rotation.
-* Clock faces you can upload and choose (on the four-button clocks, with the buttons too).
-* LED backlight effects, a digital-rain screen saver, and on/off hours.
-* MQTT with Home Assistant discovery for every setting, custom text, file uploads and motion/light
-  sensors.
-
-### Builds
-
-| Build | For | Web installer choice |
-|---|---|---|
-| `ipstube_ha` | **Recommended.** An IPSTube (H401, H402) used through Home Assistant. No weather or slide show of its own, one web UI browser at a time, more free memory. | IPSTube, Home Assistant only |
-| `ipstube` | An IPSTube used on its own, with the clock's OpenWeatherMap weather and slide shows. | IPSTube, standard |
-| `ipstube_dim` | An IPSTube with the hardware dimming mod. | IPSTube with hardware dimming |
-| `elekstubev1`, `elekstubev2`, `sihai`, `novellifese`, `punkcyber` | Other clocks, with the weather and slide shows. They have 4 MB of flash, so they can't update over Wi-Fi. | Other clocks |
-
-The two IPSTube builds use the same flash layout and file system, so you can switch between them with
-a normal Wi-Fi update and keep your settings. Where the [User Guide](docs/user-guide.md) describes the
-weather or slide shows, it applies only to the standard builds.
+* An IPSTube or another [supported clock](#builds)
+* For the first install, a computer with Chrome or Edge and a USB cable
+* For Home Assistant screens, an MQTT broker, and Home Assistant with the App store (Home Assistant
+  OS or Supervised)
 
 ## Install the firmware
 
@@ -125,6 +67,21 @@ weather or slide shows, it applies only to the standard builds.
    Wi-Fi details. See [Connecting to Wi-Fi](docs/user-guide.md#connecting-to-wi-fi).
 3. **Later updates** go over Wi-Fi: the Info page, curl, or the Home Assistant Firmware entity. See
    [Updating over Wi-Fi](docs/user-guide.md#updating-over-wi-fi).
+
+## Builds
+
+| Build | For | Web installer choice |
+|---|---|---|
+| `ipstube_ha` | **Recommended.** An IPSTube (H401, H402) used through Home Assistant. No weather or slide show of its own, one web UI browser at a time, more free memory. | IPSTube, Home Assistant only |
+| `ipstube` | An IPSTube used on its own, with the clock's OpenWeatherMap weather and slide shows. | IPSTube, standard |
+| `ipstube_dim` | An IPSTube with the hardware dimming mod. | IPSTube with hardware dimming |
+| `elekstubev1`, `elekstubev2`, `sihai`, `novellifese`, `punkcyber` | Other clocks, with the weather and slide shows. They have 4 MB of flash, so they can't update over Wi-Fi. | Other clocks |
+
+The two IPSTube builds use the same flash layout and file system, so you can switch between them with
+a normal Wi-Fi update and keep your settings. Where the [User Guide](docs/user-guide.md) describes the
+weather or slide shows, it applies only to the standard builds.
+
+### Flashing by hand
 
 Release files for flashing by hand are on the [Releases](https://github.com/nict41/HA-Tubes/releases)
 page. For an IPSTube they go at these addresses:
@@ -164,31 +121,23 @@ page. For an IPSTube they go at these addresses:
    **Cycle automatically** in the editor, or turn off the **Tube Display Rotation** switch, and screens
    change only when you press it. See [Clock buttons](docs/user-guide.md#clock-buttons).
 
-### How it fits together
-
-```
-Home Assistant states ──► Tube Display app ──renders 6 × 135×240 pictures──► POST /panel ──► clock
-        ▲                    │  screens in /homeassistant/tube_display/screens.yaml
-        │                    └─ MQTT: switches the clock to Panels, reads panels_needed,
-        └──────── MQTT ◄────────── hears clock/<id>/button = next (the clock's button)
-```
-
-* The app renders each screen with Pillow from Home Assistant templates and sends one picture per
-  tube.
-* It re-renders on each screen's refresh interval and resends only when needed.
-* `screens.yaml` is plain YAML. The editor writes it, and you can also edit it by hand: changes are
-  picked up without a restart.
-
 Full app documentation: the app's **Documentation** tab, or
 [DOCS.md](https://github.com/nict41/nict41-s-HA-Apps/blob/main/tube_display/DOCS.md).
 
 ## Documentation
 
+* [Features](docs/features.md): everything HA Tubes and Tube Display can do, and how they fit together.
 * [User Guide](docs/user-guide.md): every web UI page and setting, MQTT and Home Assistant, panels,
   Wi-Fi updates, the buttons.
 * [Building](#building): compiling the firmware yourself.
 * The original project's [wiki](https://github.com/judge2005/EleksTubeIPS/wiki) still applies to
   everything HA Tubes inherited: hardware, image collections, the hardware dimming mod.
+
+## Support
+
+Found a problem or have an idea? Open an [issue](https://github.com/nict41/HA-Tubes/issues) here, not in
+the original project. Say which clock you have, which build and version it runs (on the clock's
+**Info** page), and what the screen shows.
 
 ## Building
 
@@ -208,5 +157,8 @@ CI, and any compiler warning fails the build.
   whose work the original firmware built on.
 * Icons from [Material Design Icons](https://pictogrammers.com/library/mdi/).
 
-HA Tubes is not affiliated with EleksMaker, IPSTube or the original project. Please report problems
-with HA Tubes [here](https://github.com/nict41/HA-Tubes/issues), not upstream.
+HA Tubes is not affiliated with EleksMaker, IPSTube or the original project.
+
+## License
+
+[MIT](LICENSE)
