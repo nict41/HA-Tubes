@@ -6,7 +6,7 @@ Pushing a tag builds the release. Publishing the draft it makes releases it.
 
 1. Set the new version in `version.py`. The firmware takes it from there. If `README.md` names the version too, change it there as well. For example, from 1.9.5 to 2.0.0:
 
-   ```
+   ```bash
    perl -pi -e 's/\Q1.9.5\E/2.0.0/g' version.py README.md
    ```
 
@@ -14,7 +14,7 @@ Pushing a tag builds the release. Publishing the draft it makes releases it.
 
 2. Commit, tag and push:
 
-   ```
+   ```bash
    git commit -am "Release 2.0.0"
    git tag -a v2.0.0 -m "Release 2.0.0"
    git push origin HEAD v2.0.0
@@ -24,7 +24,7 @@ Pushing a tag builds the release. Publishing the draft it makes releases it.
 
 4. Try it. Download the firmware for your clock from the draft and flash it:
 
-   ```
+   ```bash
    esptool.py --chip esp32 --port <port> write_flash 0x10000 firmware-elekstubev1-2.0.0.bin
    ```
 
@@ -52,6 +52,6 @@ The Release and CI workflows need nothing set up. The web installer needs two se
 * **Release files on your own computer.** `pio run -e elekstubev1 -t buildfs && pio run -e elekstubev1 -t release` puts a clock's files in `releases/`, and `python3 tools/check_release.py --files releases` checks them once you've built every clock.
 * **Decoding a crash.** Each release has `firmware-symbols-<version>.zip`. A release built by CI isn't byte for byte what your own build makes, so a backtrace needs the symbols from the release it came from:
 
-   ```
+   ```text
    xtensa-esp32-elf-addr2line -pfiaC -e firmware-elekstubev1-2.0.0.elf <addresses from the backtrace>
    ```

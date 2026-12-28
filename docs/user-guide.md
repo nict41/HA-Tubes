@@ -129,7 +129,7 @@ The LEDs light the displays from below.
 
 Home Assistant can light the LEDs for a while as a notification, over whatever pattern they show (even **Dark**, or when the LEDs are off for the night), and then they go back to it. Publish to `clock/<id>/set/led_notify`, without the retain flag:
 
-```
+```text
 <effect> #rrggbb [seconds] [brightness]
 ```
 
@@ -326,7 +326,7 @@ The clock can show up to six characters instead of the time, one on each display
 
 Over HTTP, for example with curl:
 
-```
+```bash
 curl -d value=12:34 http://<clock>/custom
 curl -d value=clear http://<clock>/custom
 ```
@@ -341,7 +341,7 @@ The easy way to use panels is the **[Tube Display](https://github.com/nict41/nic
 
 Send a picture to a tube with:
 
-```
+```text
 POST http://<clock>/panel?tube=N[&x=X&y=Y&w=W&h=H]
 ```
 
@@ -355,7 +355,7 @@ The reply is `200 ok`, `400` if the arguments or the body length are wrong, `409
 
 Several pictures can go in one request, which is quicker than one request each (a whole screen of six tubes is drawn in about 150 ms), and the clock can play a transition with them:
 
-```
+```text
 POST http://<clock>/panel/batch[?transition=wipe&duration=500&order=0,1,2,3,4,5]
 POST http://<clock>/panel/batch?transition=cascade&gap=90&order=2,3,1,4,0,5
 POST http://<clock>/panel/batch?transition=flip&duration=450&gap=80
@@ -391,7 +391,7 @@ Pictures are never stored, so after the screen saver, a restart or switching mod
 
 For example, with [tools/send_panel.py](../tools/send_panel.py), which needs Python 3 with Pillow and requests:
 
-```
+```bash
 python3 tools/send_panel.py <clock-host> picture.jpg --tube 0
 python3 tools/send_panel.py <clock-host> panorama.jpg --strip
 python3 tools/send_panel.py <clock-host> panorama.jpg --strip --transition wipe --order 2,3,1,4,0,5 --duration 700
@@ -407,7 +407,7 @@ python3 tools/send_panel.py <clock-host> --status
 
 GIFs can be stored on the clock and played on panel tubes by the clock itself, so an animation costs no Wi-Fi traffic while it plays. Up to two tubes play at once, each GIF at its own frame rate (at most 50 frames a second).
 
-```
+```text
 GET    http://<clock>/gif                                   list: {"files":[{"name","size"}],"free":bytes}
 POST   http://<clock>/gif?name=rain.gif                     body = the GIF file, Content-Type: application/octet-stream
 DELETE http://<clock>/gif?name=rain.gif                     (or POST /gif/delete?name=rain.gif)
@@ -442,7 +442,7 @@ Instead of `ok`, `status` can be `invalid name`, `unknown set`, `unknown action`
 
 For example, with Mosquitto's command-line client:
 
-```
+```bash
 mosquitto_pub -h <broker> -u <user> -P <password> \
   -t clock/A1B2C3ipstube/files/upload/faces/neon -f neon.tar.gz
 ```
@@ -456,7 +456,7 @@ Install the firmware once over USB with the **Full** option of the web installer
 * On the [Info](#info) page, pick a `firmware-*.bin` file under **Firmware update** and press **Update**. The page shows the upload's progress, then that the clock is restarting.
 * Or with curl, sending the raw file as the body:
 
-```
+```bash
 curl --data-binary @firmware-ipstube_ha-X.bin -H 'Content-Type: application/octet-stream' \
   http://<clock>/update
 ```
