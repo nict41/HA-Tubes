@@ -1,0 +1,62 @@
+name: Bug report
+description: The firmware or web installer does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the **Tube Display** app or its screen editor, use the [app repository](https://github.com/nict41/nict41-s-HA-Apps/issues) instead.
+
+  - type: dropdown
+    id: build
+    attributes:
+      label: Build
+      description: The build in the name of the firmware file you installed.
+      options:
+        - ipstube_ha
+        - ipstube
+        - ipstube_dim
+        - elekstubev1
+        - elekstubev2
+        - sihai
+        - novellifese
+        - punkcyber
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version
+      description: On the clock's **Info** page.
+      placeholder: "2.8.0"
+    validations:
+      required: true
+
+  - type: input
+    id: clock
+    attributes:
+      label: Clock
+      description: Brand and model, or a link to where you bought it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Serial log or crash details
+      description: If you have them. Remove Wi-Fi and MQTT passwords first.
+      render: text

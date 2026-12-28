@@ -144,7 +144,8 @@ the original project. Say which clock you have, which build and version it runs 
 The firmware is a [PlatformIO](https://platformio.org/) project. `pio run -e ipstube_ha` builds the
 recommended IPSTube firmware, and `pio run -e ipstube_ha -t buildfs` its file system image,
 including the web UI from `web/` (needs Node.js). Every pull request is built for all clocks in
-CI, and any compiler warning fails the build.
+CI, and any compiler warning fails the build. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+checks and how to send a change.
 
 ## Credits
 
