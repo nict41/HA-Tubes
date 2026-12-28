@@ -7,7 +7,7 @@ The IPSTube clocks (H401/H402 and the hardware-dimming one) can now update thems
 
 **Upgrading from 1.9.4 or later:** choose **Upgrade** in the web installer, or flash only the firmware file for your clock at `0x10000`. Your settings, Wi-Fi details and uploaded images are kept. In Home Assistant, the existing entities keep their IDs.
 
-```
+```bash
 esptool.py --chip esp32 --port <port> write_flash 0x10000 firmware-elekstubev1-$version$.bin
 ```
 
