@@ -70,7 +70,7 @@ Everything HA Tubes and the Tube Display app can do. For how to use it, see the
 
 ## How it fits together
 
-```
+```text
 Home Assistant states ──► Tube Display app ──renders 6 × 135×240 pictures──► POST /panel ──► clock
         ▲                    │  screens in /homeassistant/tube_display/screens.yaml
         │                    └─ MQTT: switches the clock to Panels, reads panels_needed,
