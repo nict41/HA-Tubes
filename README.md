@@ -202,7 +202,7 @@ CI, and any compiler warning fails the build.
 * **[EleksTubeIPS](https://github.com/judge2005/EleksTubeIPS)** by Paul Andrews (judge2005). HA Tubes
   started as a fork of it and keeps its clock, weather, LED, screen-saver, file and MQTT features.
   Thank you! Its MIT licence and copyright notice are kept in [LICENSE](LICENSE).
-* [Original documentation and software from EleksMaker](https://wiki.eleksmaker.com/doku.php?id=ips).
+* EleksMaker, who made the original EleksTube IPS clock and its software.
 * The people in
   [this reddit discussion](https://www.reddit.com/r/arduino/comments/mq5td9/hacking_the_elekstube_ips_clock_anyone_tried_it/),
   whose work the original firmware built on.
