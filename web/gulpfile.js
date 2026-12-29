@@ -1,12 +1,11 @@
 const fs = require('fs');
+const path = require('path');
+const { Transform } = require('stream');
 const { src, dest, series } = require('gulp');
 const htmlmin = require('gulp-htmlmin');
 const cleancss = require('gulp-clean-css');
 const uglify = require('gulp-uglify');
 const gzip = require('gulp-gzip');
-const inline = require('gulp-inline');
-const inlineImages = require('gulp-css-inline-images');
-const favicon = require('gulp-base64-favicon');
 
 const dataFolder = '../data';
 const srcFolder = 'src';
@@ -20,19 +19,62 @@ function clean(done) {
     done();
 }
 
+// Runs one file through a gulp plugin and returns the text
+function minified(file, plugin) {
+    return new Promise((resolve, reject) => {
+        let text = '';
+        src(file).on('error', reject)
+            .pipe(plugin()).on('error', reject)
+            .on('data', (result) => { text += result.contents.toString(); })
+            .on('end', () => resolve(text));
+    });
+}
+
+// Replaces images marked url(name.gif?embed) with the image itself
+function embedImages(css) {
+    return css.replace(/url\(\s*["']?([^)"']+)\?embed["']?\s*\)/g, (match, url) => {
+        const image = fs.readFileSync(path.join(srcFolder, url));
+        return 'url(data:image/' + path.extname(url).slice(1) + ';base64,' + image.toString('base64') + ')';
+    });
+}
+
+// Puts the local scripts and stylesheets into the page itself. A file that isn't in src is left as a link.
+async function inlineAssets(html) {
+    const tags = /<script\s[^>]*?src="([^"]+)"[^>]*>\s*<\/script>|<link\s[^>]*?href="([^"]+)"[^>]*>/g;
+    let page = '';
+    let end = 0;
+    for (const match of html.matchAll(tags)) {
+        const [tag, script, link] = match;
+        const url = script || link;
+        const file = path.join(srcFolder, url);
+        // The firmware serves theme.css, see buildfs_theme()
+        const wanted = script || (/rel="stylesheet"/.test(tag) && url !== '/theme.css');
+        if (!wanted || !url.startsWith('/') || url.startsWith('//') || !fs.existsSync(file)) {
+            continue;
+        }
+        page += html.slice(end, match.index);
+        page += script ? '<script>\n' + await minified(file, uglify) + '\n</script>'
+                       : '<style>\n' + embedImages(await minified(file, cleancss)) + '\n</style>';
+        end = match.index + tag.length;
+    }
+    return page + html.slice(end);
+}
+
+function inline() {
+    return new Transform({
+        objectMode: true,
+        transform(file, encoding, done) {
+            inlineAssets(file.contents.toString()).then((html) => {
+                file.contents = Buffer.from(html);
+                done(null, file);
+            }, done);
+        }
+    });
+}
+
 function buildfs_inline() {
     return src(srcFolder + '/*.html')
-        // .pipe(favicon())
-        .pipe(inline({
-            base: srcFolder,
-            js: uglify,
-            css: [cleancss],
-            disabledTypes: ['svg', 'img'],
-            ignore: ['/theme.css']   // The firmware serves it, see buildfs_theme()
-        }))
-    	.pipe(inlineImages({
-            webRoot: srcFolder
-    	}))
+        .pipe(inline())
         .pipe(htmlmin({
             collapseWhitespace: true,
             removeComments: true,
