@@ -53,6 +53,9 @@ See [all features](docs/features.md).
 1. **First install, over USB.** Open the [web installer](https://nict41.github.io/HA-Tubes/) in Chrome
    or Edge on a computer. **IPSTube, Home Assistant only** is already chosen; choose **Full install**.
    * Hold the clock's power button while plugging in the USB cable.
+   * The installer asks whether to erase the device. Tick it for a clock that still runs its
+     original firmware. Leave it unticked to keep the settings of a clock that already runs
+     EleksTubeIPS or HA Tubes.
    * For another clock, or an IPSTube you'll use without Home Assistant, pick it under the other
      builds instead (see [Builds](#builds) and
      [The Home Assistant-only build](docs/user-guide.md#the-home-assistant-only-build)).
@@ -129,13 +132,16 @@ Full app documentation: the app's **Documentation** tab, or
 * [Features](docs/features.md): everything HA Tubes and Tube Display can do, and how they fit together.
 * [User Guide](docs/user-guide.md): every web UI page and setting, MQTT and Home Assistant, panels,
   Wi-Fi updates, the buttons.
+* [Troubleshooting](docs/user-guide.md#troubleshooting): the usual problems and how to fix them.
+* [HTTP and MQTT reference](docs/api.md): sending pictures, GIFs, files and settings from your own
+  scripts.
 * [Building](#building): compiling the firmware yourself.
 * The original project's [wiki](https://github.com/judge2005/EleksTubeIPS/wiki) still applies to
   everything HA Tubes inherited: hardware, image collections, the hardware dimming mod.
 
 ## Support
 
-Found a problem or have an idea? Open an [issue](https://github.com/nict41/HA-Tubes/issues) here, not in
+Try [Troubleshooting](docs/user-guide.md#troubleshooting) first. Found a problem or have an idea? Open an [issue](https://github.com/nict41/HA-Tubes/issues) here, not in
 the original project. Say which clock you have, which build and version it runs (on the clock's
 **Info** page), and what the screen shows.
 

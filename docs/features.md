@@ -1,7 +1,7 @@
 # Features
 
 Everything HA Tubes and the Tube Display app can do. For how to use it, see the
-[User Guide](user-guide.md).
+[User Guide](user-guide.md). For your own scripts, see the [HTTP and MQTT reference](api.md).
 
 ## Panels: full-screen pictures from Home Assistant
 * Each tube can show a 135×240 picture sent over the network (`POST /panel`), instead of a digit.
@@ -65,8 +65,7 @@ Everything HA Tubes and the Tube Display app can do. For how to use it, see the
   rotation.
 * Clock faces you can upload and choose (on the four-button clocks, with the buttons too).
 * LED backlight effects, a digital-rain screen saver, and on/off hours.
-* MQTT with Home Assistant discovery for every setting, custom text, file uploads and motion/light
-  sensors.
+* MQTT with Home Assistant discovery for every setting, custom text and file uploads.
 
 ## How it fits together
 

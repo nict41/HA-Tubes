@@ -46,7 +46,8 @@ To try a pull request on a clock before it is merged, download the
 
 1. Create a branch from `main`.
 2. Keep each pull request to one change.
-3. Update the [User Guide](docs/user-guide.md) if a setting or page changes.
+3. Update the [User Guide](docs/user-guide.md) if a setting or page changes, and the
+   [HTTP and MQTT reference](docs/api.md) if a request or topic does.
 4. Say which clock you tested on, or that you could not test on one.
 
 [Making a release](docs/releasing.md) is described separately.

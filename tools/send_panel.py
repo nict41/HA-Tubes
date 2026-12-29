@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Sends a picture to the clock's panel tubes over HTTP, see "Showing pictures from Home Assistant
-(panels)" in docs/user-guide.md.
+"""Sends a picture to the clock's panel tubes over HTTP, see "Panels" in docs/api.md.
 
     python3 tools/send_panel.py <clock-host> <image> [--tube N | --strip] [--format raw|qoi|jpeg]
         [--transition none|wipe|cascade|flip [--duration MS] [--gap MS] [--order 2,3,1,4,0,5]]
