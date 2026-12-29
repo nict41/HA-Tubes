@@ -11,12 +11,9 @@
     "license": "ISC",
     "devDependencies": {
         "gulp": "*",
-        "gulp-base64-favicon": "*",
         "gulp-clean-css": "*",
-        "gulp-css-inline-images": "*",
         "gulp-gzip": "*",
         "gulp-htmlmin": "*",
-        "gulp-inline": "*",
         "gulp-uglify": "*"
     },
     "dependencies": {
