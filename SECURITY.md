@@ -24,6 +24,6 @@ problem is already fixed.
 
 ## The original project
 
-This is a fork of EleksTubeHAX. If the problem is also in
-[EleksTubeHAX](https://github.com/aly-fly/EleksTubeHAX), please tell that
-project too.
+This is a fork. If the problem is also in
+[judge2005/EleksTubeIPS](https://github.com/judge2005/EleksTubeIPS), please tell
+that project too.
