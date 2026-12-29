@@ -4,7 +4,7 @@ How to set up and use a clock running [HA Tubes](https://github.com/nict41/HA-Tu
 
 This guide is written for the recommended build, **IPSTube, Home Assistant only**, on an IPSTube whose screens come from the [Tube Display](https://github.com/nict41/nict41-s-HA-Apps/tree/main/tube_display) Home Assistant app. What only the standard builds have, mostly the clock's own weather and the four-button clocks, is marked *standard builds*. See [The Home Assistant-only build](#the-home-assistant-only-build) for the differences.
 
-With Tube Display, day to day you won't need most of the web UI: the app switches the clock to Panels, sets its brightness from its Brightness card, and offers firmware updates in Home Assistant. You'll mostly use [Connecting to Wi-Fi](#connecting-to-wi-fi), the [MQTT](#mqtt-and-home-assistant) page once, and maybe [Display On](#clock) hours, [LEDs](#leds) and the [Screen Saver](#screen-saver).
+With Tube Display, from day to day you won't need most of the web UI: the app switches the clock to Panels, sets its brightness from its Brightness card, and offers firmware updates in Home Assistant. You'll mostly use [Connecting to Wi-Fi](#connecting-to-wi-fi), the [MQTT](#mqtt-and-home-assistant) page once, and maybe [Display On](#clock) hours, [LEDs](#leds) and the [Screen Saver](#screen-saver).
 
 * [Connecting to Wi-Fi](#connecting-to-wi-fi)
 * [Status messages](#status-messages)
@@ -16,6 +16,8 @@ With Tube Display, day to day you won't need most of the web UI: the app switche
 * [Animated GIFs](#animated-gifs)
 * [Uploading files over MQTT](#uploading-files-over-mqtt)
 * [Updating over Wi-Fi](#updating-over-wi-fi)
+* [Troubleshooting](#troubleshooting)
+* [HTTP and MQTT reference](api.md), for your own scripts
 
 ## Connecting to Wi-Fi
 
@@ -97,7 +99,7 @@ There's no Save button. A change takes effect on the clock straight away, and th
   * **Leading Zero** shows a 0 before single-digit hours, such as 09:30 rather than 9:30.
 * **Date Format** is shown when Display is Date: DD-MM-YY, MM-DD-YY or YY-MM-DD.
 * **Display On** sets the hours the displays are on. Drag the two handles. In "7 - 23", the displays come on at 7:00 and go off at 23:00. If the two numbers are the same, the displays are always on.
-* **Off State** chooses what the displays do outside those hours: **Blank** turns them off, **Dim** carries on showing the same things more dimly, still cycling through the time and date if Cycle Time, Date is set, and **Matrix** shows the digital rain animation, in the colors set on the [Screen Saver](#screen-saver) page.
+* **Off State** chooses what the displays do outside those hours: **Blank** turns them off, **Dim** carries on showing the same things more dimly, still cycling through the time and date if Cycle Time, Date is set, and **Matrix** shows the digital rain animation, in the colours set on the [Screen Saver](#screen-saver) page.
 * **Brightness** sets how bright the displays are, from 10 to 255. If Tube Display's Brightness card is on, the app sets it as the sun rises and sets, so a change here lasts until its next adjustment.
 * **Timezone Definition** tells the clock its offset from UTC and when daylight saving time starts and ends. Find your area in [this list](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv) and copy the text from its second column, without the quotes, such as `EST5EDT,M3.2.0,M11.1.0` for America/New_York.
 
@@ -117,13 +119,13 @@ The LEDs light the displays from below.
 
 * **Backlight Pattern**:
   * **Dark** turns them off.
-  * **Constant** is one steady color.
-  * **Rainbow** moves every color across the LEDs.
-  * **Pulse** and **Breath** fade one color up and down, Breath more smoothly.
-  * **Aurora** is like Rainbow, with a choice of how different neighboring LEDs' colors are.
+  * **Constant** is one steady colour.
+  * **Rainbow** moves every colour across the LEDs.
+  * **Pulse** and **Breath** fade one colour up and down, Breath more smoothly.
+  * **Aurora** is like Rainbow, with a choice of how different neighbouring LEDs' colours are.
 * **Speed**, from 1 to 20, is for every pattern except Dark and Constant.
-* **Colors Per Led**, from 1 to 10, is for Aurora. Higher numbers make neighboring LEDs' colors more different.
-* **Hue**, **Saturation** and **Brightness** set the color, or use the color picker below them. Rainbow and Aurora use every hue, so they don't show Hue.
+* **Colors Per Led**, from 1 to 10, is for Aurora. Higher numbers make neighbouring LEDs' colours more different.
+* **Hue**, **Saturation** and **Brightness** set the colour, or use the colour picker below them. Rainbow and Aurora use every hue, so they don't show Hue.
 
 ### LED notifications
 
@@ -134,7 +136,7 @@ Home Assistant can light the LEDs for a while as a notification, over whatever p
 ```
 
 * **effect** is `solid`, `flash` (on and off twice a second) or `pulse` (fades up and down every 1.5 seconds).
-* **#rrggbb** is the color, e.g. `#ff0000` for red.
+* **#rrggbb** is the colour, e.g. `#ff0000` for red.
 * **seconds** is how long, 10 if left out, at most 600.
 * **brightness**, 0 to 255, is 255 if left out. The clock's own brightness applies on top, so a notification is dimmer at night like everything else.
 
@@ -173,7 +175,7 @@ The screen saver starts when nobody has used the clock for a while. Any button o
 
 * **Delay** is how many minutes it waits, from 1 to 120. 0 turns the screen saver off.
 * **Off State** chooses the screen saver: **Blank** turns the displays off, but not the LEDs, and **Matrix** shows a digital rain animation like the one in The Matrix.
-* **Animation Speed**, **Hue Cycling**, **Hue Cycle Time** and **Colors** set up the Matrix animation, here and when the Clock page's Off State is Matrix. Hue Cycling moves the animation's color through every hue, taking Hue Cycle Time seconds for each round.
+* **Animation Speed**, **Hue Cycling**, **Hue Cycle Time** and **Colors** set up the Matrix animation, here and when the Clock page's Off State is Matrix. Hue Cycling moves the animation's colour through every hue, taking Hue Cycle Time seconds for each round.
 
 <img src="matrix.jpg" alt="A clock showing the Matrix screen saver" width="400">
 
@@ -205,7 +207,7 @@ Topics start with `clock/<id>`, where `<id>` is the clock's **MQTT ID** from the
 | `clock/<id>/set/restart` | Anything. Restarts the clock. Don't set the retain flag. |
 | `clock/<id>/set/ota_install` | `install`: download and install the firmware named on `clock/<id>/ota/latest`, see [Updating over Wi-Fi](#updating-over-wi-fi). Don't set the retain flag. |
 
-IPSTube clocks have the same three topics for the underlight, such as `clock/<id>/set/underlight_hs`, though it's turned on and off together with the backlight. Every other setting has a topic too, which Home Assistant shows under the entity's **MQTT INFO**.
+IPSTube clocks have the same three topics for the underlight, such as `clock/<id>/set/underlight_hs`, though it's turned on and off together with the backlight. Every other setting has a topic too, listed in the [HTTP and MQTT reference](api.md#settings-over-mqtt).
 
 The clock publishes its state on `clock/<id>/volatile/state` (brightness, display, screen saver, screens, backlight, custom text and the panel tubes, `panel_tubes` and `panels_needed`, see [Showing pictures from Home Assistant (panels)](#showing-pictures-from-home-assistant-panels)) and `clock/<id>/persistent/state` (the settings, without passwords or the API key), and `online` or `offline` on `clock/<id>/availability`.
 
@@ -280,7 +282,7 @@ The forecast comes from [OpenWeatherMap](https://openweathermap.org/), and a fre
 * **Latitude** and **Longitude** are where the forecast is for, in degrees, such as 40.7128 and -74.0060 for New York. Map apps show them, for example when you right-click a place in Google Maps.
 * **Units**: **Imperial** for °F, or **Metric** for °C.
 * **Get Weather** fetches the forecast now. The displays take a few seconds to redraw.
-* **Foreground Color** is the color of monochrome weather icons, such as the monochrome set, so you can match them to your clock face. Colored icon sets ignore it.
+* **Foreground Color** is the colour of monochrome weather icons, such as the monochrome set, so you can match them to your clock face. Coloured icon sets ignore it.
 
 <img src="weather_display.jpg" alt="A clock showing the weather forecast" width="400">
 
@@ -331,121 +333,25 @@ curl -d value=12:34 http://<clock>/custom
 curl -d value=clear http://<clock>/custom
 ```
 
-`curl http://<clock>/custom` replies with the text being shown. If the web UI has a login, add it with `-u <user>:<password>`. Over MQTT, publish the text to `clock/<id>/set/custom`, see [MQTT and Home Assistant](#mqtt-and-home-assistant).
+`curl http://<clock>/custom` replies with the text being shown. If the web UI has a login, add `--digest -u <user>:<password>`. Over MQTT, publish the text to `clock/<id>/set/custom`, see [MQTT and Home Assistant](#mqtt-and-home-assistant).
 
 ## Showing pictures from Home Assistant (panels)
 
 With **Display** set to **Panels**, all six displays show pictures streamed to the clock over HTTP instead of the time. With **Number of Digits** set to **Four + Panel** while Display is Time, only the last display does, and the other four show the time as usual. The clock's button skips Panels, so choose it in the web UI or over MQTT (`clock/<id>/set/display` with 4).
 
-The easy way to use panels is the **[Tube Display](https://github.com/nict41/nict41-s-HA-Apps/tree/main/tube_display)** Home Assistant app. It switches the clock to Panels for you and draws screens from your Home Assistant states: rings, big numbers, text, icons, pictures and camera images. It rotates through them, or steps through them with the clock's button, and has a visual editor in the Home Assistant sidebar. See the [README](../README.md#connect-it-to-home-assistant) to install it. The rest of this section is for sending pictures yourself.
+The easy way to use panels is the **[Tube Display](https://github.com/nict41/nict41-s-HA-Apps/tree/main/tube_display)** Home Assistant app. It switches the clock to Panels for you and draws screens from your Home Assistant states: rings, big numbers, text, icons, pictures and camera images. It rotates through them, or steps through them with the clock's button, and has a visual editor in the Home Assistant sidebar. See the [README](../README.md#connect-it-to-home-assistant) to install it. To send pictures from a script of your own, see the [HTTP and MQTT reference](api.md#panels).
 
-Send a picture to a tube with:
-
-```text
-POST http://<clock>/panel?tube=N[&x=X&y=Y&w=W&h=H]
-```
-
-* `tube` is the display, 0 to 5 from left to right. Each is 135x240 pixels. Without `x`, `y`, `w` and `h`, the whole tube is replaced.
-* The body is the raw pixels: RGB565, big-endian (high byte first), row by row, so exactly `w*h*2` bytes. For a whole tube, 135*240*2 = 64800 bytes.
-* Or a compressed picture, much quicker over Wi-Fi (the clock receives about 300 KB a second, so a raw tube takes about 0.2 s):
-  * `&format=qoi`: a [QOI](https://qoiformat.org/) image of exactly `w` x `h` pixels. Lossless and decoded as it arrives, so it needs no extra memory. A typical dashboard tube is 1 to 3 KB instead of 64.8 KB.
-  * `&format=jpeg`: a baseline JPEG of exactly `w` x `h` pixels, at most 48 KB, decoded by the ESP32's built-in decoder once all of it has arrived. Best for photos and camera pictures; it's refused with `503` when the clock hasn't the memory free at that moment, so send raw or QOI then.
-
-The reply is `200 ok`, `400` if the arguments or the body length are wrong, `409` if that tube isn't a panel tube in the current mode, or `503` if another picture is being sent at the same time. If the web UI has a login, the request needs it too, like any other page: add `--digest -u <user>:<password>` with curl.
-
-Several pictures can go in one request, which is quicker than one request each (a whole screen of six tubes is drawn in about 150 ms), and the clock can play a transition with them:
-
-```text
-POST http://<clock>/panel/batch[?transition=wipe&duration=500&order=0,1,2,3,4,5]
-POST http://<clock>/panel/batch?transition=cascade&gap=90&order=2,3,1,4,0,5
-POST http://<clock>/panel/batch?transition=flip&duration=450&gap=80
-```
-
-The body is a run of records, each a 14-byte header and then the picture. The header's numbers are little-endian: `tube` (1 byte), `format` (1 byte: 0 for raw RGB565, 1 for QOI, 2 for JPEG), `x`, `y`, `w`, `h` (2 bytes each) and the picture's length in bytes (4 bytes). Each picture is exactly what `POST /panel` takes for that rectangle in that format.
-
-The clock keeps the whole batch in memory as it arrives and draws it once it's all there, on a task of its own, so the reply comes as soon as the body is in. (Decoding on the web server's task while the body arrives would lose packets, which stalls the upload for half a second or more.) `batch_buffer` in `GET /panel` is the largest batch it can hold right now: 64.8 KB, in the display buffer the clock faces use, which is idle while the tubes show panels, so a batch takes no extra memory. While GIFs play they use that buffer, and a batch then comes from the heap: at most 24 KB, and only while enough heap stays free. If the clock is using the display buffer itself for a moment, for example blanking the tubes after a brightness change, a batch is answered `503` with an `X-Retry-After-Ms` header, rather than taking up heap. A bigger batch is answered `413`. Then send it in smaller pieces, or the pictures one by one; a batch of at most 4 KB is still taken, drawn as it arrives, but without JPEG or a transition.
-
-Transitions are played by the clock at the displays' own speed, with exact timing:
-
-* `transition=wipe`: the tubes are drawn from the top down, each starting a little after the one before it in `order`, and the whole wipe takes `duration` ms (500 if left out).
-* `transition=cascade`: the tubes are drawn one after another in `order`, `gap` ms apart (90 if left out).
-* `transition=flip`: each tube flips like a split-flap display, over `duration` ms (500 if left out), starting `gap` ms after the one before it in `order` (90 if left out). The old top half folds down onto the hinge across the middle, darkening as it goes and uncovering the new top half, then the new bottom half folds down over the old one. To fold the old picture the clock keeps the top half of each tube's last QOI picture, compressed, in memory nothing else uses (`flip_memory` in `GET /panel`, 5 KB a tube, plenty for a dashboard tube). A tube whose old picture it hasn't got uncovers its new top half behind a dark edge instead: after a restart or a status message, after a GIF, a JPEG or raw picture, a part-tube update, or a top half bigger than 5 KB (a photo). Six tubes flipping at once are less smooth than a few at a time, so keep `gap` at least a sixth of `duration`.
-* `order` is the tubes in the order they change, for example `5,4,3,2,1,0` from the right or `2,3,1,4,0,5` from the centre. Without it, tubes 0 to 5.
-
-Only whole-tube records of the tubes in `order` take part in a transition; anything else in the batch is drawn first. A JPEG can't be drawn a strip at a time, so in a wipe or a flip a JPEG tube appears whole when its turn comes.
-
-`POST http://<clock>/panel/test` takes the same `transition`, `duration`, `gap` and `order` and draws the test pattern of the [Panels page](#panels-page) instead of pictures, for trying transitions. While a batch is being drawn, `GET /panel` says `"drawing":true`, and another `POST /panel` or `/panel/batch` is answered `503` with an `X-Retry-After-Ms` header saying when to try again. Add `interrupt=1` to a batch that replaces the one being drawn, for example the next screen after a button press: the clock stops the old one at once, marks the tubes it didn't finish as `needed`, and answers `503` with a short `X-Retry-After-Ms`. `last_draw_ms` is how long the last batch took to draw, and `last_flip` how many tubes of the last flip folded their old picture (`folded`) and how many frames it drew in all (`frames`).
-
-`GET http://<clock>/panel` replies which tubes are panel tubes and which of them still need a picture:
-
-```json
-{"tubes":[0,1,2,3,4,5],"needed":[2],"playing":[],"width":135,"height":240,
- "formats":["rgb565","qoi","jpeg"],"batch":true,"batch_buffer":64802,"transitions":["wipe","cascade","flip"],
- "flip_memory":30720,"last_flip":{"folded":6,"frames":88},"drawing":false,"last_draw_ms":150,"gif":true,
- "gif_free":1820000,"rollback":true,"firmware_state":"valid","firmware":"2.7.0"}
-```
-
-`formats`, `batch`, `transitions` and `gif` say what this firmware accepts (older firmware leaves them out), `playing` lists the tubes playing a GIF, and `gif_free` is the space left for GIFs.
-
-Pictures are never stored, so after the screen saver, a restart or switching modes, a tube goes black and is listed in `needed` until a picture is sent to it again. When the picture on the tube is still right but has to be drawn again (the brightness changed, a status message over it went away, or the display was set to Panels again), the tube keeps showing it and is only listed in `needed`, so the new picture replaces it without going black first. Over MQTT, the same two lists are `panel_tubes` and `panels_needed` in `clock/<id>/volatile/state`, as numbers with bit 0 for the leftmost tube, so Home Assistant can watch `panels_needed` and send the pictures again.
-
-For example, with [tools/send_panel.py](../tools/send_panel.py), which needs Python 3 with Pillow and requests:
-
-```bash
-python3 tools/send_panel.py <clock-host> picture.jpg --tube 0
-python3 tools/send_panel.py <clock-host> panorama.jpg --strip
-python3 tools/send_panel.py <clock-host> panorama.jpg --strip --transition wipe --order 2,3,1,4,0,5 --duration 700
-python3 tools/send_panel.py <clock-host> picture.jpg --tube 0 --format jpeg
-python3 tools/send_panel.py <clock-host> picture.jpg --tube 0 --user <user> --password <password>
-python3 tools/send_panel.py <clock-host> --test-pattern flip --duration 450 --gap 80
-python3 tools/send_panel.py <clock-host> --status
-```
-
-`--tube N` resizes and crops the image to fill the tube, and sends it there. `--strip` crops the image to fill all six tubes side by side (810x240) and splits it into six: on a clock that takes batches they go in one request, and `--transition`, `--duration`, `--gap` and `--order` have the clock play a transition with them; otherwise they go to tubes 0 to 5 one after another. `--format` is `raw`, `qoi` or `jpeg`; by default QOI when the clock takes it, and JPEG for a strip too big to hold as QOI (photos). `--test-pattern` draws the clock's own test pattern. `--status` prints the `GET /panel` reply.
+Pictures are never stored on the clock, so a tube goes black after a restart or the screen saver until its picture is sent again. Tube Display does that by itself.
 
 ## Animated GIFs
 
-GIFs can be stored on the clock and played on panel tubes by the clock itself, so an animation costs no Wi-Fi traffic while it plays. Up to two tubes play at once, each GIF at its own frame rate (at most 50 frames a second).
+The clock can store GIFs and play them on up to two tubes by itself, so an animation uses no Wi-Fi while it plays. In Tube Display, add a tube of the `gif` type and pick a GIF from the picture library. A GIF can be at most 135x240 pixels and 600 KB.
 
-```text
-GET    http://<clock>/gif                                   list: {"files":[{"name","size"}],"free":bytes}
-POST   http://<clock>/gif?name=rain.gif                     body = the GIF file, Content-Type: application/octet-stream
-DELETE http://<clock>/gif?name=rain.gif                     (or POST /gif/delete?name=rain.gif)
-POST   http://<clock>/gif/play?tube=2&name=rain.gif[&x=X&y=Y][&loop=0][&bg=RRGGBB]
-POST   http://<clock>/gif/stop[?tube=2]                     the last frame stays; no tube = all
-```
-
-* A GIF can be at most 135x240 and 600 KB, and 300 KB of the clock's storage is always kept free for its faces and icons. Names are letters, digits, `.`, `_` and `-`, ending in `.gif`.
-* `play` centres the GIF on the tube unless `x`/`y` are given, clears the tube to `bg` first (default black), and loops unless `loop=0`. Transparent pixels show what was there before.
-* Sending a picture to a tube with `/panel` stops its GIF. Leaving panel mode, the screen saver and a firmware update stop them all.
-* `play` answers `503` if two GIFs already play, `409` if the tube isn't a panel tube, `404` for an unknown file.
-* The GIFs' decoders use the 64 KB display buffer that the clock's own faces use, which is free while the tubes show panels, so playing GIFs takes no extra memory.
+To upload and play GIFs from a script, see the [HTTP and MQTT reference](api.md#animated-gifs).
 
 ## Uploading files over MQTT
 
-Topics start with `clock/<id>`, where `<id>` is the **MQTT ID** shown on the clock's [Info](#info) page, for example `A1B2C3ipstube`.
-
-| Action | Topic | Payload |
-|---|---|---|
-| Upload | `clock/<id>/files/upload/<set>/<name>` | The `.tar.gz` file |
-| Delete | `clock/<id>/files/delete/<set>/<name>` | Anything, or empty |
-
-`<set>` is `faces`, or `weather` or `slides` in the standard builds. `<name>` is the name without `.tar.gz`: up to 25 characters, without `/`, `\` or `"`. Don't publish these with the retain flag, or the clock will repeat the upload or delete every time it reconnects.
-
-The clock reports the result on `clock/<id>/files/status`:
-
-```json
-{"action":"upload","set":"faces","name":"neon","status":"ok"}
-```
-
-Instead of `ok`, `status` can be `invalid name`, `unknown set`, `unknown action`, `not a .tar.gz file`, `not enough space`, `could not create file`, `write failed`, `rename failed` or `file not found`.
-
-For example, with Mosquitto's command-line client:
-
-```bash
-mosquitto_pub -h <broker> -u <user> -P <password> \
-  -t clock/A1B2C3ipstube/files/upload/faces/neon -f neon.tar.gz
-```
+Clock faces can be uploaded and deleted over MQTT as well as on the [Files](#files) page. See the [HTTP and MQTT reference](api.md#uploading-files-over-mqtt).
 
 ## Updating over Wi-Fi
 
@@ -467,16 +373,28 @@ With Home Assistant, a **Firmware** update entity appears under the clock's Conf
 
 The [Tube Display](https://github.com/nict41/nict41-s-HA-Apps/tree/main/tube_display) app publishes that message for you: it checks for a new HA Tubes release every 6 hours, downloads the firmware for your build and serves it to the clock. Set its `firmware_variant` option to your build, `ipstube_ha` for **IPSTube, Home Assistant only** (the part after `firmware-` in the file name), and leave `firmware_updates` on.
 
-Without the app, publish it yourself. GitHub serves release files over HTTPS only, which the clock can't download, so put the firmware on a plain `http://` server on your network (for example Home Assistant's `/local` folder, `http://<home-assistant>:8123/local/firmware-ipstube-X.bin`) and publish, retained:
-
-```json
-{"version":"X","url":"http://<home-assistant>:8123/local/firmware-ipstube-X.bin","md5":"<32 hex>","release_url":"https://github.com/nict41/HA-Tubes/releases/tag/vX","title":"HA Tubes X"}
-```
-
-Only `http://` URLs work, the clock doesn't have enough memory for TLS. The entity's state is on `clock/<id>/ota/state` (retained), and the install command goes to `clock/<id>/set/ota_install` with payload `install` (don't set the retain flag).
+Without the app, you can publish that message yourself, see [Offering an update over MQTT](api.md#offering-an-update-over-mqtt).
 
 While an update runs, the clock refuses pictures (`503`), and Tube Display 0.6 or later sends nothing until the clock has restarted, whichever way the update was started. With an older Tube Display, stop it while you update (Settings → Apps → Tube Display → Stop) and start it again afterwards: pictures it sends during the upload can make the update fail.
 
 **Rollback.** A firmware installed over Wi-Fi starts out on trial: it only counts as good once it has run for a minute with Wi-Fi. If it crashes or the clock restarts before then, the clock goes back to the firmware it had before on the next start, so a bad update undoes itself. `GET /panel` shows `"firmware_state"`: `pending` while on trial, then `valid` (`unknown` after a USB install, which has no trial). Starting another Wi-Fi update also ends the trial, since updating works.
 
 If an update fails in a way rollback can't catch (the new firmware runs but doesn't connect to Wi-Fi, and the clock is never restarted), restart the clock: it then goes back to the previous firmware. Otherwise, recover over USB as before: the web installer or `esptool.py` writes a slot directly.
+
+## Troubleshooting
+
+**The clock shows an access point name instead of the time.** It can't join your Wi-Fi network. The displays say why, see [Connecting to Wi-Fi](#connecting-to-wi-fi). The clock's Wi-Fi is 2.4 GHz only.
+
+**The web UI doesn't open at `http://ipstube.local`.** Some phones and networks don't support `.local` names. Use the IP address, which the clock shows for a few seconds when it joins the network.
+
+**The time is right but the hour is wrong.** Check **Timezone Definition** on the [Clock](#clock) page.
+
+**The clock doesn't appear in Home Assistant.** Check the broker's address and login on the [MQTT](#mqtt-and-home-assistant) page, and that Home Assistant's MQTT integration uses the same broker.
+
+**The tubes are black.** They may be waiting for pictures. The [Panels](#panels-page) page lists the tubes that still need one: check that the Tube Display app is running. Also check the **Display On** hours and, in Home Assistant, the **Screens** switch.
+
+**The brightness keeps changing.** Something else is setting it too: Tube Display's Brightness card, or an automation of yours. Keep only one.
+
+**Every display shows the same digit after installing.** On a clock sold as an EleksTube IPS V2, install the other EleksTube version with **Upgrade** in the web installer. Your settings are kept.
+
+**You forgot the web UI's login.** See **Web UI User** and **Web UI Password** on the [Network](#network) page.
